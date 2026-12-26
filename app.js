@@ -75,10 +75,10 @@
       return `<div class="w page"><h2>طلباتي</h2>${h.length ? h.map((o, i) => `<div class="box"><p class="hint">${esc(new Date(o.t).toLocaleString('ar-SY-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }))} · ${o.how === 'delivery' ? 'توصيل' : 'استلام من المطعم'}</p>${o.lines.map(l => `<div class="row"><span>${esc(l.name)} × ${l.q}</span><b>${money(l.sum)}</b></div>`).join('')}<div class="row"><b>الإجمالي وقتها</b><b>${money(o.total)}</b></div><button class="btn light" data-again="${i}">اطلب نفس الطلب</button></div>`).join('') + '<p class="hint" style="margin-top:12px">الطلبات محفوظة على هالجهاز بس.</p>' : `<div class="empty">${U.hat}ما عندك طلبات لسا<a class="btn" href="#menu">شوف القائمة</a></div>`}</div>`;
     },
     info() {
-      const s = M.settings, wiki = live().some(p => p.img.includes('wikimedia'));
+      const s = M.settings, wiki = [...live(), ...shownCats(), ...offers()].some(o => o.img.includes('wikimedia'));
       return `<div class="w page"><h2>معلوماتنا</h2><div class="box">${[['العنوان', s.address], ['أوقات الدوام', s.hours], ['الهاتف', s.phone]].filter(r => r[1]).map(r => `<div class="row"><span>${r[0]}</span><b dir="auto">${esc(r[1])}</b></div>`).join('')}
       <div class="links"><a class="btn wa" data-wa target="_blank" rel="noopener">${svg('wa')}راسلنا على واتساب</a>${s.phone ? `<a class="btn light" href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">اتصل بالمطعم</a>` : ''}</div></div>
-      ${wiki ? '<p class="credits">بعض الصور من <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">ويكيميديا كومنز</a> برخص المشاع الإبداعي (CC BY / CC BY-SA)، وهي توضيحية: سجق (Hocapasa Pidecisi)، قشقوان (Kaşarlı pide in Ankara)، محمرة (Biberli Ekmek)، شاورما (Chicken Pizza made in Uganda)، فطائر بيتزا (Mini Pizza in Hong Kong)، بيتزا (Eq it-na pizza-margherita).</p>' : ''}${BY}</div>`;
+      ${BY.replace('</p>', wiki ? ' · <a href="photos.html">مصادر الصور</a></p>' : '</p>')}</div>`;
     }
   };
   let lastRoute = '';
