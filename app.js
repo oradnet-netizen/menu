@@ -56,13 +56,14 @@
   const FIRE = '<svg viewBox="0 0 24 24"><path d="M12 1c1 5 7 7 7 14a7 7 0 0 1-14 0c0-3 2-5 3-7 1 1 2 2 2 4 2-3 3-6 2-11z" fill="#F0641E"/><path d="M12 12c1 2 3 3 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6z" fill="#FFCB45"/></svg>';
   const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.500l3.200 6.900 7.500.9-5.500 5.200 1.400 7.500L12 18.300 5.400 22l1.400-7.500L1.300 9.300l7.500-.9z" fill="#F6B02E"/></svg>';
 
+  const BY = '<p class="by">تصميم وبرمجة: نسيم سمارت لينك</p>';
   const V = {
     home() {
       const top = live().filter(p => p.popular), off = offers();
       return `<div class="hero"><div class="ph" role="img" aria-label="فطيرة جبنة سايحة"></div><div class="w tx"><h1>أهلاً وسهلاً بكم<span>في ${esc(M.settings.name)}</span></h1><div class="brush">اطلب الآن واستمتع بأشهى الفطائر</div><a class="btn" href="#menu">${svg('cart')}ابدأ الطلب</a></div><svg class="curve" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0 20V14Q210 24 400 0V20z"/></svg></div>
       <div class="w"><div class="cats">${shownCats().map(c => `<a class="cat" href="#menu-${esc(c.id)}"><span class="im">${pic(c.img)}</span><span>${esc(c.name)}</span></a>`).join('')}</div>
       ${top.length ? head('الأكثر طلباً', FIRE, '#menu') + `<div class="grid">${top.map(card).join('')}</div>` : ''}
-      ${off.length ? head('عروضنا المميزة', STAR) + off.map(o => `<div class="offer"><div class="o">${pic(o.img, o.title)}</div><div class="t"><h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ''}<div class="brush">${money(o.price)}</div><div class="buy" data-p="o:${esc(o.id)}"></div></div></div>`).join('') : ''}</div>`;
+      ${off.length ? head('عروضنا المميزة', STAR) + off.map(o => `<div class="offer"><div class="o">${pic(o.img, o.title)}</div><div class="t"><h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ''}<div class="brush">${money(o.price)}</div><div class="buy" data-p="o:${esc(o.id)}"></div></div></div>`).join('') : ''}${BY}</div>`;
     },
     menu(cat) {
       const cs = shownCats(), on = cs.some(c => c.id === cat) ? cat : '';
@@ -77,7 +78,7 @@
       const s = M.settings, wiki = live().some(p => p.img.includes('wikimedia'));
       return `<div class="w page"><h2>معلوماتنا</h2><div class="box">${[['العنوان', s.address], ['أوقات الدوام', s.hours], ['الهاتف', s.phone]].filter(r => r[1]).map(r => `<div class="row"><span>${r[0]}</span><b dir="auto">${esc(r[1])}</b></div>`).join('')}
       <div class="links"><a class="btn wa" data-wa target="_blank" rel="noopener">${svg('wa')}راسلنا على واتساب</a>${s.phone ? `<a class="btn light" href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">اتصل بالمطعم</a>` : ''}</div></div>
-      ${wiki ? '<p class="credits">بعض الصور من <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">ويكيميديا كومنز</a> برخص المشاع الإبداعي (CC BY / CC BY-SA)، وهي توضيحية: سجق (Hocapasa Pidecisi)، قشقوان (Kaşarlı pide in Ankara)، محمرة (Biberli Ekmek)، شاورما (Chicken Pizza made in Uganda)، فطائر بيتزا (Mini Pizza in Hong Kong)، بيتزا (Eq it-na pizza-margherita).</p>' : ''}</div>`;
+      ${wiki ? '<p class="credits">بعض الصور من <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">ويكيميديا كومنز</a> برخص المشاع الإبداعي (CC BY / CC BY-SA)، وهي توضيحية: سجق (Hocapasa Pidecisi)، قشقوان (Kaşarlı pide in Ankara)، محمرة (Biberli Ekmek)، شاورما (Chicken Pizza made in Uganda)، فطائر بيتزا (Mini Pizza in Hong Kong)، بيتزا (Eq it-na pizza-margherita).</p>' : ''}${BY}</div>`;
     }
   };
   let lastRoute = '';
