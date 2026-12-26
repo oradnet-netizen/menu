@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4A0410">
+<meta name="robots" content="noindex">
+<title>إدارة مطعم الأغا</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding-bottom:60px}
+header{background:var(--deep);color:#fff}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:70px}
+header b{font-size:21px;font-weight:900}
+header a,header button{min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:22px;background:#ffffff1c;font-weight:700;font-size:14px}
+.demo{background:var(--gold);color:var(--deep);font-weight:700;padding:9px 0}
+.tabs{position:sticky;top:0;z-index:5;background:var(--cream);padding-block:12px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.tools .f{margin:0;flex:1 1 190px}.tools .btn{flex:0 0 auto}
+.sec{font-size:19px;font-weight:900;color:var(--wine);margin:18px 0 8px}
+.it{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.it.off{background:#F1E4D8}.it.off .th{opacity:.45}
+.th{width:62px;height:62px;border-radius:12px;overflow:hidden}.th img{width:100%;height:100%;object-fit:cover}
+.it h3{font-size:16px;font-weight:800;line-height:1.35}.it p{font-size:13px;color:var(--soft)}
+.it .ed{min-height:46px;padding:0 16px;border-radius:23px;background:var(--sand);color:var(--wine);font-weight:800}
+.sw{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--wine)}
+.mv{display:flex;gap:6px}.mv button{width:44px;height:44px;border-radius:14px;background:var(--sand);font-size:19px;color:var(--wine)}.mv button[disabled]{opacity:.35}
+.prev{height:180px;border-radius:16px;overflow:hidden;border:1.5px solid var(--line)}.prev img{width:100%;height:100%;object-fit:cover}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.two .btn{padding:0 10px;font-size:15px}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) 104px 46px;gap:8px;margin-top:8px}
+.rw input{min-height:48px;width:100%;padding:8px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:16px}
+.rw button{border-radius:14px;background:var(--sand);color:var(--red);font-size:22px}
+.lk{min-height:44px;color:var(--wine);font-weight:800;text-decoration:underline}
+.login{max-width:400px;margin:50px auto}.login .btn{width:100%;margin-top:18px}
+.df{display:grid;gap:8px}
+.up{position:relative;overflow:hidden}.up input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.up:focus-within{outline:3px solid var(--gold)}
+</style>
+</head>
+<body>
+<header><div class="w"><b>إدارة المنيو</b><span style="display:flex;gap:8px"><a href="index.html" target="_blank">شوف الموقع</a><button id="out" hidden>خروج</button></span></div></header>
+<div class="demo" id="demo" hidden><div class="w">وضع تجريبي: التعديلات بتنحفظ على هالجهاز بس، والزباين ما بيشوفوها لحد ما ينربط الموقع بـ Firebase.</div></div>
+<main class="w" id="view"></main>
+<dialog id="dlg" aria-label="تعديل"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="menu-default.js"></script>
+<script src="store.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
