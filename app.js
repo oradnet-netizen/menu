@@ -76,7 +76,7 @@
     },
     info() {
       const s = M.settings, wiki = [...live(), ...shownCats(), ...offers()].some(o => o.img.includes('wikimedia'));
-      return `<div class="w page"><h2>معلوماتنا</h2><div class="box">${[['العنوان', s.address], ['أوقات الدوام', s.hours], ['الهاتف', s.phone]].filter(r => r[1]).map(r => `<div class="row"><span>${r[0]}</span><b dir="auto">${esc(r[1])}</b></div>`).join('')}
+      return `<div class="w page"><h2>معلوماتنا</h2><div class="chef"><img src="img/chef.jpg" alt="صاحب ${esc(s.name)}"><div><h3>أهلاً فيك عند ${esc(s.name)}</h3><p>طازجة • شهية • جودة</p><p>نصلكم أينما كنتم</p></div></div><div class="box">${[['العنوان', s.address], ['أوقات الدوام', s.hours], ['الهاتف', s.phone]].filter(r => r[1]).map(r => `<div class="row"><span>${r[0]}</span><b dir="auto">${esc(r[1])}</b></div>`).join('')}
       <div class="links"><a class="btn wa" data-wa target="_blank" rel="noopener">${svg('wa')}راسلنا على واتساب</a>${s.phone ? `<a class="btn light" href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">اتصل بالمطعم</a>` : ''}</div></div>
       ${BY.replace('</p>', wiki ? ' · <a href="photos.html">مصادر الصور</a></p>' : '</p>')}</div>`;
     }
