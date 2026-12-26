@@ -1,7 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id), { esc, pic, hydrate } = U;
   let M = null, cart = Store.ls.get('cart') || [], form = Store.ls.get('form') || { how: 'delivery', name: '', phone: '', addr: '', note: '' };
-  let sent = false, tried = false, pick = null;
+  let sent = null, tried = false, pick = null;
   const money = n => Number(n).toLocaleString('en') + ' ' + M.settings.currency;
   const svg = i => `<svg><use href="#${i}"/></svg>`;
   const live = () => M.products.filter(p => p.on && M.cats.some(c => c.id === p.cat));
@@ -72,7 +72,7 @@
     },
     orders() {
       const h = Store.ls.get('orders') || [];
-      return `<div class="w page"><h2>طلباتي</h2>${h.length ? h.map((o, i) => `<div class="box"><p class="hint">${esc(new Date(o.t).toLocaleString('ar-SY-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }))} · ${o.how === 'delivery' ? 'توصيل' : 'استلام من المطعم'}</p>${o.lines.map(l => `<div class="row"><span>${esc(l.name)} × ${l.q}</span><b>${money(l.sum)}</b></div>`).join('')}<div class="row"><b>الإجمالي وقتها</b><b>${money(o.total)}</b></div><button class="btn light" data-again="${i}">اطلب نفس الطلب</button></div>`).join('') + '<p class="hint" style="margin-top:12px">الطلبات محفوظة على هالجهاز بس.</p>' : `<div class="empty">${U.hat}ما عندك طلبات لسا<a class="btn" href="#menu">شوف القائمة</a></div>`}</div>`;
+      return `<div class="w page"><h2>طلباتي</h2>${h.length ? h.map((o, i) => `<div class="box"><p class="hint">${esc(new Date(o.t).toLocaleString('ar-SY-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }))} · ${o.how === 'delivery' ? 'توصيل' : 'استلام من المطعم'}</p>${o.lines.map(l => `<div class="row"><span>${esc(l.name)} × ${l.q}</span><b>${money(l.sum)}</b></div>`).join('')}${o.total > sumOf(o) ? `<div class="row"><span>أجرة التوصيل</span><b>${money(o.total - sumOf(o))}</b></div>` : ''}<div class="row"><b>الإجمالي وقتها</b><b>${money(o.total)}</b></div><button class="btn light" data-again="${i}">اطلب نفس الطلب</button></div>`).join('') + '<p class="hint" style="margin-top:12px">الطلب بيوصل للمطعم بس إذا بعتته بواتساب. القائمة محفوظة على هالجهاز بس.</p>' : `<div class="empty">${U.hat}ما عندك طلبات لسا<a class="btn" href="#menu">شوف القائمة</a></div>`}</div>`;
     },
     info() {
       const s = M.settings, wiki = [...live(), ...shownCats(), ...offers()].some(o => o.img.includes('wikimedia'));
@@ -81,10 +81,11 @@
       ${BY.replace('</p>', wiki ? ' · <a href="photos.html">مصادر الصور</a></p>' : '</p>')}</div>`;
     }
   };
+  const sumOf = o => o.lines.reduce((a, l) => a + l.sum, 0);
   let lastRoute = '';
   function route() {
     if (!M) return;
-    let h = decodeURIComponent(location.hash.slice(1)) || 'home', arg = '';
+    let h = 'home', arg = ''; try { h = decodeURIComponent(location.hash.slice(1)) || 'home'; } catch { }
     if (h.startsWith('menu-')) { arg = h.slice(5); h = 'menu'; }
     if (!V[h]) h = 'home';
     $('view').innerHTML = V[h](arg);
@@ -130,9 +131,9 @@
   /* ---------- نافذة السلة ---------- */
   function basket() {
     const b = $('basket'), top = b.scrollTop, s = M.settings;
-    const hd = `<div class="dh"><h2>${sent ? 'خطوة أخيرة' : 'سلة الطلبات'}</h2><button class="x" data-close aria-label="إغلاق">${svg('x')}</button></div>`;
-    if (sent && cart.length) {
-      b.innerHTML = hd + `<div class="db"><p style="font-size:18px;font-weight:800">فتحنالك واتساب والطلب مكتوب جاهز.</p><p>اضغط زر الإرسال بواتساب ليوصل الطلب للمطعم.</p><div class="links"><button class="btn" data-done>انبعت الطلب، فضّي السلة</button><a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink())}">${svg('wa')}افتح واتساب مرة تانية</a><button class="btn light" data-back>ارجع عدّل الطلب</button></div></div>`; return;
+    const hd = `<div class="dh"><h2>${sent ? 'طلبك جاهز بواتساب' : 'سلة الطلبات'}</h2><button class="x" data-close aria-label="إغلاق">${svg('x')}</button></div>`;
+    if (sent) {
+      b.innerHTML = hd + `<div class="db"><p style="font-size:18px;font-weight:800">إذا ضغطت إرسال بواتساب، طلبك وصل للمطعم. صحة وهنا!</p><p>حفظنا نسخة منه بـ«طلباتي».</p><div class="links"><button class="btn" data-close>تمام</button><a class="btn wa" target="_blank" rel="noopener" href="${esc(sent.link)}">${svg('wa')}ما بعتته؟ افتح واتساب مرة تانية</a><button class="btn light" data-back>ارجع عدّل الطلب</button></div></div>`; return;
     }
     if (!cart.length) { b.innerHTML = hd + `<div class="db empty">${U.hat}السلة فاضية<button class="btn" data-go="#menu">شوف القائمة</button></div>`; return; }
     const del = form.how === 'delivery';
@@ -166,21 +167,28 @@
     if (!form.name.trim() || (form.how === 'delivery' && !form.addr.trim())) {
       basket(); const e = $('basket').querySelector('.err'); e.scrollIntoView({ block: 'center' }); e.parentNode.querySelector('input,textarea').focus({ preventScroll: true }); return;
     }
-    window.open(waLink(), '_blank', 'noopener');
-    sent = true; basket();
-  }
-  function done() {
-    const h = Store.ls.get('orders') || [];
+    const link = waLink(), h = Store.ls.get('orders') || [];
     h.unshift({ t: Date.now(), how: form.how, total: subtotal() + fee(), cart, lines: cart.map(c => { const l = line(c); return { name: l.name, q: c.q, sum: l.unit * c.q }; }) });
     Store.ls.set('orders', h.slice(0, 20));
-    cart = []; sent = tried = false; form.note = ''; Store.ls.set('form', form); sync(); go('#orders'); toast('صحة وهنا، وصل طلبك لقائمة طلباتي');
+    // منفضّي السلة فوراً: الزبون بيرجع من واتساب وما بينتبه لزر تأكيد
+    sent = { link, cart, note: form.note };
+    cart = []; tried = false; form.note = ''; Store.ls.set('form', form);
+    window.open(link, '_blank', 'noopener');
+    sync(); basket(); $('basket').scrollTop = 0;
+    if (location.hash === '#orders') route();
+  }
+  // الزبون رجع ليعدّل: منرجّع السلة ومنشيل النسخة من «طلباتي»
+  function unsend() {
+    cart = sent.cart.filter(line); form.note = sent.note; sent = null; Store.ls.set('form', form);
+    Store.ls.set('orders', (Store.ls.get('orders') || []).slice(1));
+    sync(); basket(); if (location.hash === '#orders') route();
   }
   function go(hash) { shut(); history.replaceState(null, '', hash); route(); }
   let tt; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 1900); }
 
   document.addEventListener('click', e => {
     const t = e.target.closest('button,a'); if (!t || !M) return; const d = t.dataset;
-    if ('cart' in d) { if (!$('basket').open) { sent = false; basket(); open($('basket')); $('basket').scrollTop = 0; } }
+    if ('cart' in d) { if (!$('basket').open) { sent = null; basket(); open($('basket')); $('basket').scrollTop = 0; wake(); } }
     else if ('close' in d) close();
     else if (d.open) openItem(d.open);
     else if (d.id) { change(plain(d.id), +d.d); if (d.d > 0) toast('انضاف للسلة'); }
@@ -190,8 +198,7 @@
     else if (d.rm) { cart.splice(+d.rm, 1); sync(); basket(); }
     else if (d.how) { form.how = d.how; Store.ls.set('form', form); basket(); }
     else if ('send' in d) send();
-    else if ('done' in d) done();
-    else if ('back' in d) { sent = false; basket(); }
+    else if ('back' in d) unsend();
     else if (d.go) go(d.go);
     else if (d.again) { const o = Store.ls.get('orders')[d.again]; const ok = o.cart.filter(line); ok.forEach(({ q, ...c }) => change(c, q)); toast(ok.length === o.cart.length ? 'رجّعنا الطلب للسلة' : 'في أصناف ما عادت متوفرة'); }
   });
@@ -204,10 +211,31 @@
   addEventListener('hashchange', route);
 
   function use(m) { M = m; const n = cart.length; cart = cart.filter(line); if (cart.length < n) toast('شلنا من السلة أصناف ما عادت متوفرة'); shell(); route(); }
+  let loadedAt = 0, loading = false;
+  async function refresh() {
+    const m = await Store.load(); loadedAt = Date.now(); prune(m);
+    if (JSON.stringify(m) === JSON.stringify(M)) return;
+    const before = M && cart.length ? subtotal() + fee() : null;
+    use(m);
+    if (before !== null && cart.length && subtotal() + fee() !== before) toast('تحدّثت الأسعار');
+    if ($('basket').open) basket();
+    if ($('item').open) { close(); toast('تحدّثت القائمة، اختار الصنف من جديد'); }
+  }
+  // الصفحة ضلت مفتوحة ورجعلها الزبون: منجيب الأسعار من جديد
+  async function wake() {
+    if (document.hidden || !M || loading || Date.now() - loadedAt < 3 * 60000) return;
+    loading = true; try { await refresh(); } catch { } finally { loading = false; }
+  }
+  document.addEventListener('visibilitychange', wake); addEventListener('focus', wake); addEventListener('pageshow', wake);
+  function prune(m) {
+    if (!Store.cloud) return;
+    const used = JSON.stringify(m);
+    try { Object.keys(localStorage).filter(k => k.startsWith('agha.img.') && !used.includes('db:' + k.slice(9))).forEach(k => localStorage.removeItem(k)); } catch { }
+  }
   async function start() {
     const c = Store.cached(); if (c) use(c);
     else $('view').innerHTML = `<div class="empty">${U.hat}عم نحضّر القائمة…</div>`;
-    try { const m = await Store.load(); if (JSON.stringify(m) !== JSON.stringify(M)) { use(m); if ($('basket').open) basket(); if ($('item').open && !line(pick)) close(); } }
+    try { await refresh(); }
     catch { if (!M) { $('view').innerHTML = `<div class="empty">${U.hat}ما قدرنا نحمّل القائمة. تأكد من النت.<button class="btn" id="retry">جرّب مرة تانية</button></div>`; $('retry').onclick = start; } }
   }
   start();
